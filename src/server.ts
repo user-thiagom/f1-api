@@ -1,7 +1,13 @@
 import 'dotenv/config'
 import fastfy from "fastify";
+import cors from '@fastify/cors'
 
 const server = fastfy({ logger: true })
+
+server.register(cors, {
+    origin: "*",
+    methods: ["GET"]
+})
 
 const teams = [
     { id: 1, name: "Ferrari", base: "Itália" },
@@ -49,6 +55,23 @@ server.get("/drivers", async (req, resp) => {
     resp.type('application/json').code(200)
 
     return drivers
+})
+
+interface DriverParams{
+    id: string
+}
+
+server.get<{Params:DriverParams}>("/drivers/:id", async (req, resp) => {
+    const id = parseInt(req.params.id)
+    const driver = drivers.find(d => d.id === id)
+
+    if (!driver) {
+        resp.type('application/json').code(404)
+        return {message: "Driver not found"}
+    } else{
+        resp.type('application/json').code(200)
+        return driver
+    }
 })
 
 server.listen({port: 3333}, ()=>{
